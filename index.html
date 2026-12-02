@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Erna ♥ Hoćeš li izaći sa mnom?</title>
+<style>
+:root{--bg1:#ffe3ec;--bg2:#ffc2d6;--ink:#7a1f45;--card:#fffafcdd;--yes:#e0245e;--no:#8a8a99;--r1:#e0245e;--r2:#b3123f;--r3:#ff6b97;--leaf:#2f9e5b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2a0f1c;--bg2:#4a1530;--ink:#ffd3e2;--card:#3a1426dd;--no:#a9a9b8}}
+:root[data-theme="dark"]{--bg1:#2a0f1c;--bg2:#4a1530;--ink:#ffd3e2;--card:#3a1426dd;--no:#a9a9b8}
+html{color-scheme:light dark;height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;display:flex;align-items:center;justify-content:center;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));overflow:hidden}
+.card{background:var(--card);border-radius:28px;padding:32px 28px;width:min(92vw,460px);text-align:center;box-shadow:0 12px 40px rgba(180,20,80,.25);position:relative;z-index:2}
+h1{font-size:clamp(28px,8vw,40px);margin:0 0 6px}
+p.sub{margin:0 0 26px;opacity:.8}
+.btns{display:flex;gap:18px;justify-content:center;align-items:center;min-height:64px}
+button{font:700 20px Georgia,serif;border:0;border-radius:999px;padding:14px 34px;cursor:pointer;color:#fff}
+#yes{background:var(--yes);box-shadow:0 6px 18px rgba(224,36,94,.45);transition:transform .15s}
+#yes:hover{transform:scale(1.08)}
+#no{background:var(--no);transition:left .25s ease,top .25s ease}
+#no.fly{position:fixed;z-index:5}
+#win{display:none}
+#win svg{width:min(86vw,400px);height:auto;display:block;margin:0 auto}
+#win h2{margin:8px 0 0;font-size:clamp(24px,7vw,32px)}
+.done #ask{display:none}.done #win{display:block}
+.ring{transform-box:fill-box;transform-origin:center;transform:scale(.1) rotate(-70deg);opacity:0}
+.done .ring{animation:bloom 1s cubic-bezier(.2,1.3,.4,1) forwards;animation-delay:calc(var(--d) + var(--k))}
+.stem{stroke-dasharray:600;stroke-dashoffset:600}
+.done .stem{animation:grow .9s ease forwards}
+@keyframes bloom{to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes grow{to{stroke-dashoffset:0}}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:10}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div id="ask">
+    <h1>Erna, 🌹</h1>
+    <h1 style="margin:14px 0 26px">Hoćeš li izaći sa mnom?</h1>
+    <div class="btns"><button id="yes">DA</button><button id="no">NE</button></div>
+  </div>
+  <div id="win">
+    <svg id="bq" viewBox="0 0 400 380" aria-label="Buket ruža"></svg>
+    <h2>TOO! Ove su za tebe dok ti ne donesem prave 🌹</h2>
+  </div>
+</div>
+<canvas id="cv"></canvas>
+<script>
+(function(){
+  var no=document.getElementById('no'),yes=document.getElementById('yes'),card=document.getElementById('card');
+  function dodge(e){
+    if(e){e.preventDefault();e.stopPropagation();}
+    var w=no.offsetWidth,h=no.offsetHeight,vw=window.innerWidth,vh=window.innerHeight,x,y,t=0;
+    var yr=yes.getBoundingClientRect();
+    do{
+      x=12+Math.random()*(vw-w-24);y=12+Math.random()*(vh-h-24);t++;
+    }while(t<30&&x<yr.right+10&&x+w>yr.left-10&&y<yr.bottom+10&&y+h>yr.top-10);
+    no.classList.add('fly');no.style.left=x+'px';no.style.top=y+'px';
+  }
+  ['pointerenter','pointerdown','touchstart','click','focus'].forEach(function(ev){no.addEventListener(ev,dodge,{passive:false});});
+  document.addEventListener('pointermove',function(e){
+    if(card.classList.contains('done'))return;
+    var r=no.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    if(Math.hypot(e.clientX-cx,e.clientY-cy)<70)dodge();
+  });
+
+
+  (function(){
+    var svg=document.getElementById('bq'),h='';
+    var G={a:['#5c0618','#c4163f','#ff5a7e'],b:['#3d0412','#8f0c2b','#d62552'],c:['#a3304f','#f06a8f','#ffc2d3']};
+    h+='<defs>';
+    for(var k in G)h+='<linearGradient id="g'+k+'" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="'+G[k][0]+'"/><stop offset=".55" stop-color="'+G[k][1]+'"/><stop offset="1" stop-color="'+G[k][2]+'"/></linearGradient>';
+    h+='<linearGradient id="lf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1c6b3c"/><stop offset="1" stop-color="#3fbf74"/></linearGradient></defs>';
+    function petal(r,rot,g){
+      return '<g transform="rotate('+rot+')"><path d="M0 0C'+(-r*.95)+' '+(-r*.1)+' '+(-r*1.05)+' '+(-r*.95)+' 0 '+(-r*1.02)+'C'+(r*1.05)+' '+(-r*.95)+' '+(r*.95)+' '+(-r*.1)+' 0 0Z" fill="url(#g'+g+')" stroke="rgba(50,0,12,.5)" stroke-width=".7"/>'+
+      '<path d="M'+(-r*.55)+' '+(-r*.92)+'Q0 '+(-r*1.1)+' '+(r*.55)+' '+(-r*.92)+'" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.3" stroke-linecap="round"/></g>';
+    }
+    function ring(n,r,off,g,k){var p='',i;for(i=0;i<n;i++)p+=petal(r,off+i*360/n,g);return '<g class="ring" style="--k:'+k+'s">'+p+'</g>';}
+    function rose(g){
+      return '<circle r="28" cy="3" fill="rgba(0,0,0,.22)"/>'+ring(6,27,10,g,0)+ring(5,20,25,g,.18)+ring(4,14,15,g,.36)+
+      '<g class="ring" style="--k:.54s"><circle r="6.5" fill="url(#g'+g+')" stroke="rgba(50,0,12,.5)" stroke-width=".7"/><path d="M0-4C4-4 5 0 1 2C-3 4-5-1-1-3C1-4 3-2 1 0" fill="none" stroke="rgba(50,0,12,.6)" stroke-width="1.2" stroke-linecap="round"/></g>';
+    }
+    var R=[[95,120,.8,'b'],[305,120,.8,'b'],[200,48,.85,'a'],[145,70,.9,'c'],[255,70,.9,'a'],[60,175,.8,'a'],[340,175,.8,'c'],
+      [120,128,1,'a'],[280,128,1,'b'],[200,100,1.05,'c'],[165,125,1,'b'],[235,125,1,'a'],[90,185,.95,'c'],[310,185,.95,'a'],
+      [150,165,1,'a'],[250,165,1,'c'],[200,155,1.05,'b'],[120,205,.9,'b'],[280,205,.9,'a'],[200,200,1,'a']];
+    var i;
+    h+='<g fill="none" stroke="var(--leaf)" stroke-width="3.5" stroke-linecap="round">';
+    for(i=0;i<R.length;i++)h+='<path class="stem" style="animation-delay:'+(i*.04)+'s" d="M200 350Q'+(200+(R[i][0]-200)*.3)+' '+((350+R[i][1])/2)+' '+R[i][0]+' '+R[i][1]+'"/>';
+    h+='</g>';
+    [[70,215,-60],[330,215,60],[50,145,-80],[350,145,80],[100,70,-40],[300,70,40],[200,14,0],[150,30,-25],[250,30,25]].forEach(function(l){
+      h+='<g transform="translate('+l[0]+' '+l[1]+') rotate('+l[2]+') scale(1.5)"><path d="M0 0Q14-16 0-40Q-14-16 0 0Z" fill="url(#lf)" stroke="#14502c" stroke-width=".8"/><path d="M0 0V-34" stroke="#14502c" stroke-width=".8"/></g>';
+    });
+    h+='<polygon points="105,225 295,225 224,368 176,368" fill="#f4d7a8"/><polygon points="105,225 200,262 295,225 200,240" fill="#e7bd7d"/><path d="M200 300l-34-20 8 36zM200 300l34-20-8 36z" fill="var(--r1)" stroke="var(--r2)" stroke-width="1"/><circle cx="200" cy="300" r="7" fill="var(--r2)"/>';
+    R.slice().map(function(r,j){return {r:r,j:j};}).sort(function(a,b){return a.r[1]-b.r[1];}).forEach(function(o,n){
+      var r=o.r;
+      h+='<g transform="translate('+r[0]+' '+r[1]+') scale('+r[2]+')" style="--d:'+(.8+n*.13)+'s">'+rose(r[3])+'</g>';
+    });
+    svg.innerHTML=h;
+  })();
+
+  var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),P=[],running=false;
+  function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;}
+  size();addEventListener('resize',size);
+  var cols=['#e0245e','#ff6b97','#ffd166','#06d6a0','#4cc9f0','#b388ff','#ffffff'];
+  function burst(n,ox,oy){
+    for(var i=0;i<n;i++){
+      var a=Math.random()*Math.PI*2,s=6+Math.random()*10;
+      P.push({x:ox,y:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-8,g:.28,w:6+Math.random()*6,h:4+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],l:140+Math.random()*80});
+    }
+    if(!running){running=true;requestAnimationFrame(tick);}
+  }
+  function tick(){
+    var d=devicePixelRatio;ctx.clearRect(0,0,cv.width,cv.height);
+    P=P.filter(function(p){return p.l>0&&p.y<innerHeight+40;});
+    P.forEach(function(p){
+      p.vy+=p.g;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l--;
+      ctx.save();ctx.translate(p.x*d,p.y*d);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.globalAlpha=Math.min(1,p.l/40);
+      ctx.fillRect(-p.w*d/2,-p.h*d/2,p.w*d,p.h*d);ctx.restore();
+    });
+    if(P.length)requestAnimationFrame(tick);else running=false;
+  }
+  yes.addEventListener('click',function(){
+    card.classList.add('done');no.style.display='none';
+    var w=innerWidth,h=innerHeight;
+    burst(160,w/2,h/2);
+    setTimeout(function(){burst(120,w*.2,h*.4);burst(120,w*.8,h*.4);},500);
+    setTimeout(function(){burst(160,w/2,h*.3);},1100);
+    setTimeout(function(){burst(100,w*.3,h*.5);burst(100,w*.7,h*.5);},2000);
+  });
+})();
+</script>
+</body>
+</html>
