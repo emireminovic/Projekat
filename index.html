@@ -31,6 +31,10 @@ button{font:700 20px Georgia,serif;border:0;border-radius:999px;padding:14px 34p
 @keyframes bloom{to{transform:scale(1) rotate(0);opacity:1}}
 @keyframes grow{to{stroke-dashoffset:0}}
 canvas{position:fixed;inset:0;pointer-events:none;z-index:10}
+#fw{z-index:1}
+#fwt{margin:12px 0 0;opacity:0;font-size:clamp(16px,4.5vw,19px)}
+.done #fwt{animation:fade 1.2s ease 3.5s forwards}
+@keyframes fade{to{opacity:.9}}
 </style>
 </head>
 <body>
@@ -43,8 +47,10 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:10}
   <div id="win">
     <svg id="bq" viewBox="0 0 400 380" aria-label="Buket ruža"></svg>
     <h2>TOO! Ove su za tebe dok ti ne donesem prave 🌹</h2>
+    <p id="fwt">evo i vatromet sam dodao, plavkic, sta ces vise ?<br>dako je ovo predomisli ;)</p>
   </div>
 </div>
+<canvas id="fw"></canvas>
 <canvas id="cv"></canvas>
 <script>
 (function(){
@@ -120,8 +126,41 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:10}
     });
     if(P.length)requestAnimationFrame(tick);else running=false;
   }
+  var fw=document.getElementById('fw'),fx=fw.getContext('2d'),RK=[],SP=[],fwEnd=0,fwRun=false;
+  function fsize(){fw.width=innerWidth*devicePixelRatio;fw.height=innerHeight*devicePixelRatio;}
+  fsize();addEventListener('resize',fsize);
+  function launch(){RK.push({x:innerWidth*(.12+Math.random()*.76),y:innerHeight,ty:innerHeight*(.1+Math.random()*.35),vy:-(9+Math.random()*3),h:Math.random()*360});}
+  function explode(x,y,h){
+    var n=80+(Math.random()*50|0),i,a,s;
+    for(i=0;i<n;i++){a=Math.PI*2*i/n;s=(i%2?2:4)*(.6+Math.random()*.6)+Math.random()*1.5;
+      SP.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:70+Math.random()*30,h:h+(Math.random()*40-20)});}
+  }
+  function fwTick(now){
+    var d=devicePixelRatio;
+    fx.globalCompositeOperation='destination-out';fx.fillStyle='rgba(0,0,0,.2)';fx.fillRect(0,0,fw.width,fw.height);
+    fx.globalCompositeOperation='lighter';
+    if(now<fwEnd&&Math.random()<.05)launch();
+    RK=RK.filter(function(r){
+      r.y+=r.vy;r.vy*=.99;
+      fx.fillStyle='hsl('+r.h+',100%,70%)';fx.beginPath();fx.arc(r.x*d,r.y*d,2.2*d,0,6.3);fx.fill();
+      if(r.y<=r.ty||r.vy>-2){explode(r.x,r.y,r.h);return false;}return true;
+    });
+    SP=SP.filter(function(p){
+      p.vx*=.985;p.vy=p.vy*.985+.06;p.x+=p.vx;p.y+=p.vy;p.l--;
+      fx.fillStyle='hsla('+p.h+',100%,62%,'+Math.max(0,Math.min(1,p.l/50))+')';
+      fx.beginPath();fx.arc(p.x*d,p.y*d,1.8*d,0,6.3);fx.fill();
+      return p.l>0;
+    });
+    if(now<fwEnd||RK.length||SP.length)requestAnimationFrame(fwTick);
+    else{fx.clearRect(0,0,fw.width,fw.height);fwRun=false;}
+  }
+  function startFW(){
+    fwEnd=performance.now()+25000;
+    if(!fwRun){fwRun=true;requestAnimationFrame(fwTick);}
+    launch();setTimeout(launch,300);setTimeout(launch,700);
+  }
   yes.addEventListener('click',function(){
-    card.classList.add('done');no.style.display='none';
+    card.classList.add('done');no.style.display='none';startFW();
     var w=innerWidth,h=innerHeight;
     burst(160,w/2,h/2);
     setTimeout(function(){burst(120,w*.2,h*.4);burst(120,w*.8,h*.4);},500);
