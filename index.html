@@ -51,6 +51,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:10}
   </div>
 </div>
 <canvas id="fw"></canvas>
+<audio id="song" src="style.mp3" preload="auto"></audio>
 <canvas id="cv"></canvas>
 <script>
 (function(){
@@ -161,6 +162,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:10}
   }
   yes.addEventListener('click',function(){
     card.classList.add('done');no.style.display='none';startFW();
+    try{var au=document.getElementById('song');if(au.readyState>=1)au.currentTime=60;else au.addEventListener('loadedmetadata',function(){au.currentTime=60;},{once:true});var pr=au.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
     var w=innerWidth,h=innerHeight;
     burst(160,w/2,h/2);
     setTimeout(function(){burst(120,w*.2,h*.4);burst(120,w*.8,h*.4);},500);
